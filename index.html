@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learning Game</title>
+<meta name="theme-color" content="#141a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root { --bg:#141a33; --panel:#1e2648; --panel2:#283262; --ink:#eef1ff; --dim:#8f97c4; --gold:#ffd166; --good:#4fd18b; --bad:#ff6b6b; --mid:#ffb347; --blue:#5aa9ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:12px 14px 40px; }
+  h1, h2 { font-family:ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing:.5px; margin:.3em 0; }
+  h1 { font-size:26px; color:var(--gold); } h2 { font-size:20px; }
+  .small, small { font-size:13px; color:var(--dim); }
+  .dim { color:#4a5285; } .good { color:var(--good); } .bad { color:var(--bad); } .mid { color:var(--mid); }
+  .card { background:var(--panel); border-radius:14px; padding:14px; margin:12px 0; }
+  .btn { display:block; width:100%; padding:13px 14px; margin:8px 0; border:0; border-radius:12px; background:var(--panel2); color:var(--ink); font-size:16px; font-weight:600; cursor:pointer; text-align:left; }
+  .btn.primary { background:var(--gold); color:#1a1a1a; text-align:center; }
+  .btn.big b { display:block; font-size:18px; } .btn.big small { display:block; }
+  .btn:active, .opt:active { transform:scale(.98); }
+  input[type=text], input[type=number] { width:100%; padding:12px; border-radius:10px; border:2px solid var(--panel2); background:#0f1428; color:var(--ink); font-size:16px; }
+  [hidden] { display:none !important; }
+
+  /* HUD */
+  .hud { display:flex; gap:10px; align-items:stretch; }
+  .hud .who { flex:1; } .hud .who b { font-size:18px; display:block; }
+  .meterBox { flex:1; background:var(--panel); border-radius:12px; padding:8px 10px; }
+  .meterBox .lbl { font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; }
+  .meterBox .val { font-size:20px; font-weight:700; font-family:ui-monospace, Menlo, Consolas, monospace; }
+  .meter { position:relative; height:10px; background:#0f1428; border-radius:6px; overflow:hidden; margin-top:4px; }
+  .fill { height:100%; border-radius:6px; transition:width .4s; }
+  .fill.ok { background:var(--good); } .fill.mid { background:var(--mid); } .fill.bad { background:var(--bad); }
+  .target { position:absolute; top:0; bottom:0; width:2px; background:#fff; opacity:.7; }
+  .linkBtn { background:none; border:0; color:var(--blue); font-size:14px; padding:0; cursor:pointer; }
+
+  /* World map */
+  #world { width:100%; height:auto; display:block; margin-top:10px; border-radius:14px; }
+  #world .room, #world #towerGroup { cursor:pointer; }
+  #world .room:hover rect.bg, #world #towerGroup:hover .tbody { filter:brightness(1.25); }
+  #world .locked { opacity:.55; }
+  #world .glow rect.bg, #world #towerGroup.glow .tbody { animation:pulse 1.4s infinite; }
+  @keyframes pulse { 50% { filter:brightness(1.5); } }
+  #world .tfloor rect.win { fill:#2a3366; }
+  #world .tfloor.cleared rect.win { fill:var(--gold); }
+  #world .tfloor.current rect.win { fill:var(--blue); animation:pulse 1.2s infinite; }
+  #world text { font-family:ui-monospace, Menlo, Consolas, monospace; fill:#fff; font-size:10px; font-weight:700; pointer-events:none; }
+  .hint { background:var(--panel); border-left:4px solid var(--gold); border-radius:10px; padding:12px; margin-top:12px; }
+
+  /* Quiz */
+  .qtop { display:flex; justify-content:space-between; align-items:center; }
+  .chip { background:var(--panel2); border-radius:20px; padding:3px 10px; font-size:13px; }
+  .bar { height:6px; background:var(--panel); border-radius:4px; margin:8px 0 14px; } .bar div { height:100%; background:var(--gold); border-radius:4px; transition:width .3s; }
+  #quizQ { font-size:20px; white-space:pre-wrap; margin:14px 0; font-weight:600; }
+  .opt { display:block; width:100%; padding:14px; margin:8px 0; border-radius:12px; border:2px solid var(--panel2); background:var(--panel); color:var(--ink); font-size:18px; text-align:left; cursor:pointer; }
+  .opt.unsure { font-size:15px; color:var(--dim); border-style:dashed; }
+  .opt.right { border-color:var(--good); background:#173a2c; } .opt.wrong { border-color:var(--bad); background:#3d1d24; }
+  #explainHead { font-weight:700; margin-bottom:4px; }
+
+  /* Placement results */
+  .floorCard { background:var(--panel); border-radius:12px; padding:10px 12px; margin:8px 0; }
+  .fhead { margin-bottom:6px; } .tag { float:right; font-size:12px; padding:2px 8px; border-radius:10px; background:var(--panel2); }
+  .srow { display:flex; justify-content:space-between; font-size:15px; padding:2px 0; } .stars { color:var(--gold); letter-spacing:2px; }
+
+  /* Desk */
+  .brow { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #2a3366; font-size:15px; }
+  .brow.total { border:0; font-weight:700; }
+  .flexRow { margin:12px 0; } .flexRow label { font-weight:600; display:block; } .flexRow .help { font-size:13px; color:var(--dim); margin-bottom:4px; }
+  .stepper { display:flex; gap:6px; } .stepper button { width:56px; border:0; border-radius:10px; background:var(--panel2); color:var(--ink); font-size:15px; font-weight:700; cursor:pointer; }
+  .stepper input { text-align:center; font-size:18px; font-weight:700; }
+  .leftBox { text-align:center; font-size:26px; font-weight:800; font-family:ui-monospace, Menlo, Consolas, monospace; }
+  .leftBox.bad { color:var(--bad); } .leftBox.good { color:var(--good); }
+  .payBig { font-size:30px; font-weight:800; color:var(--good); font-family:ui-monospace, Menlo, Consolas, monospace; }
+
+  /* Month report */
+  .ev { padding:9px 12px; border-radius:10px; margin:6px 0; background:var(--panel); border-left:4px solid; }
+  .ev.good { border-color:var(--good); color:var(--ink); } .ev.mid { border-color:var(--mid); color:var(--ink); } .ev.bad { border-color:var(--bad); color:var(--ink); }
+  .split { margin:10px 0; } .slabel { display:flex; justify-content:space-between; font-size:14px; }
+
+  /* Modal */
+  #modal { position:fixed; inset:0; background:rgba(5,8,20,.75); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+  #modal .box { background:var(--panel); border-radius:16px; padding:18px; max-width:440px; width:100%; }
+  #modalBtns { display:flex; gap:8px; } #modalBtns .btn { text-align:center; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============ Player select ============ -->
+<section id="playersScreen" hidden>
+  <h1>LEARNING GAME</h1>
+  <p class="small">Math earns the money. Life spends it.</p>
+  <div id="playerList"></div>
+  <div class="card">
+    <b>New player</b>
+    <input id="newName" type="text" placeholder="Your name" maxlength="20" autocomplete="off" style="margin-top:8px">
+    <button class="btn primary" id="addPlayerBtn">Start</button>
+  </div>
+  <p class="small">Each player has their own save on this device. No account, no internet needed after the first visit.</p>
+</section>
+
+<!-- ============ World map ============ -->
+<section id="worldScreen" hidden>
+  <div class="hud">
+    <div class="who"><b id="hudName"></b><small id="hudSub"></small><br><button class="linkBtn" id="switchPlayer">Switch player</button></div>
+    <div class="meterBox"><div class="lbl">Money</div><div class="val" id="hudMoney"></div><small id="hudMoneySub"></small></div>
+  </div>
+  <div class="meterBox" style="margin-top:8px"><div class="lbl">Stress <span id="stressNum"></span>/100</div><div class="meter"><div class="fill ok" id="stressFill"></div></div></div>
+
+  <svg id="world" viewBox="0 0 400 320" role="img" aria-label="Map: apartment building and The Tower">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20285a"/><stop offset="1" stop-color="#3b4a8c"/></linearGradient></defs>
+    <rect width="400" height="320" fill="url(#sky)"/>
+    <circle cx="200" cy="38" r="14" fill="#f4f1d0"/><circle cx="206" cy="34" r="12" fill="#2a3470"/>
+    <g fill="#fff" opacity=".7"><rect x="30" y="20" width="2" height="2"/><rect x="120" y="45" width="2" height="2"/><rect x="240" y="18" width="2" height="2"/><rect x="380" y="60" width="2" height="2"/><rect x="80" y="60" width="2" height="2"/></g>
+    <rect y="290" width="400" height="30" fill="#2d5a3a"/><rect y="290" width="400" height="4" fill="#3f7a4f"/>
+
+    <!-- Apartment building (cutaway: you can see inside each room) -->
+    <rect x="18" y="82" width="214" height="208" fill="#5b3f36"/>
+    <polygon points="12,84 125,58 238,84" fill="#7a4b3a"/>
+    <text x="125" y="78" text-anchor="middle">FIRST APARTMENT</text>
+    <rect x="18" y="186" width="214" height="6" fill="#4a322b"/>
+
+    <!-- Kitchen (upper left) -->
+    <g class="room locked" id="kitchenRoom">
+      <rect class="bg" x="26" y="92" width="98" height="90" fill="#3d6b73"/>
+      <rect x="34" y="128" width="26" height="46" fill="#cfd8dc"/><rect x="36" y="131" width="22" height="20" fill="#b0bec5"/>
+      <rect x="66" y="146" width="30" height="28" fill="#455a64"/><circle cx="74" cy="150" r="3" fill="#ff7043"/><circle cx="88" cy="150" r="3" fill="#ff7043"/>
+      <rect x="100" y="146" width="18" height="28" fill="#8d6e63"/>
+      <rect x="70" y="100" width="8" height="10" fill="#ffd166"/><rect x="73" y="94" width="2" height="6" fill="#999"/>
+      <text x="75" y="122" text-anchor="middle">KITCHEN 🔒</text>
+    </g>
+    <!-- Desk (upper right) -->
+    <g class="room" id="deskRoom">
+      <rect class="bg" x="128" y="92" width="96" height="90" fill="#4c5ba8"/>
+      <rect x="140" y="150" width="70" height="6" fill="#a1887f"/><rect x="144" y="156" width="5" height="18" fill="#8d6e63"/><rect x="201" y="156" width="5" height="18" fill="#8d6e63"/>
+      <rect x="156" y="128" width="30" height="20" fill="#222"/><rect x="158" y="130" width="26" height="15" fill="#4fd18b"/><rect x="169" y="148" width="4" height="3" fill="#222"/>
+      <rect x="194" y="138" width="3" height="12" fill="#ccc"/><polygon points="188,138 203,138 198,130 193,130" fill="#ffd166"/>
+      <text x="176" y="112" text-anchor="middle">DESK</text><text x="176" y="122" text-anchor="middle" style="font-size:8px;fill:#cfd8ff">budget</text>
+    </g>
+    <!-- Mailbox (ground left) -->
+    <g class="room locked" id="mailboxRoom">
+      <rect class="bg" x="26" y="196" width="66" height="90" fill="#6d5c8f"/>
+      <rect x="46" y="240" width="26" height="18" rx="9" fill="#2e7d32"/><rect x="57" y="258" width="4" height="26" fill="#555"/><rect x="70" y="236" width="2" height="10" fill="#d32f2f"/>
+      <text x="59" y="220" text-anchor="middle">MAIL 🔒</text>
+    </g>
+    <!-- Front door (ground middle) -->
+    <g class="room locked" id="doorRoom">
+      <rect class="bg" x="96" y="196" width="46" height="90" fill="#6b4c3b"/>
+      <rect x="104" y="226" width="30" height="60" fill="#3e2723"/><circle cx="128" cy="258" r="2.5" fill="#ffd166"/>
+      <text x="119" y="216" text-anchor="middle" style="font-size:9px">DOOR🔒</text>
+    </g>
+    <!-- Garage (ground right) -->
+    <g class="room locked" id="garageRoom">
+      <rect class="bg" x="146" y="196" width="78" height="90" fill="#546e7a"/>
+      <g fill="#78909c"><rect x="152" y="226" width="66" height="8"/><rect x="152" y="238" width="66" height="8"/><rect x="152" y="250" width="66" height="8"/><rect x="152" y="262" width="66" height="8"/><rect x="152" y="274" width="66" height="8"/></g>
+      <text x="185" y="216" text-anchor="middle">GARAGE 🔒</text>
+    </g>
+
+    <!-- The Tower -->
+    <g id="towerGroup">
+      <rect x="318" y="14" width="3" height="26" fill="#bbb"/><polygon points="321,14 340,20 321,26" fill="#ff6b6b"/>
+      <rect class="tbody" x="268" y="40" width="104" height="250" fill="#3a3f6b"/>
+      <text x="320" y="56" text-anchor="middle">THE TOWER</text>
+      <g class="tfloor" id="tf4"><rect x="276" y="64" width="88" height="50" fill="#2f3459"/><rect class="win" x="284" y="76" width="16" height="26"/><rect class="win" x="312" y="76" width="16" height="26"/><rect class="win" x="340" y="76" width="16" height="26"/><text x="320" y="72" text-anchor="middle" style="font-size:8px">4 · PRE-CALC</text></g>
+      <g class="tfloor" id="tf3"><rect x="276" y="120" width="88" height="50" fill="#2f3459"/><rect class="win" x="284" y="132" width="16" height="26"/><rect class="win" x="312" y="132" width="16" height="26"/><rect class="win" x="340" y="132" width="16" height="26"/><text x="320" y="128" text-anchor="middle" style="font-size:8px">3 · ALGEBRA 2</text></g>
+      <g class="tfloor" id="tf2"><rect x="276" y="176" width="88" height="50" fill="#2f3459"/><rect class="win" x="284" y="188" width="16" height="26"/><rect class="win" x="312" y="188" width="16" height="26"/><rect class="win" x="340" y="188" width="16" height="26"/><text x="320" y="184" text-anchor="middle" style="font-size:8px">2 · GEOMETRY</text></g>
+      <g class="tfloor" id="tf1"><rect x="276" y="232" width="88" height="54" fill="#2f3459"/><rect class="win" x="284" y="244" width="16" height="26"/><rect class="win" x="340" y="244" width="16" height="26"/><rect x="310" y="252" width="20" height="34" fill="#1b1f3b"/><text x="320" y="240" text-anchor="middle" style="font-size:8px">1 · ALGEBRA 1</text></g>
+    </g>
+    <!-- path between them -->
+    <rect x="232" y="286" width="36" height="4" fill="#9e9e9e"/>
+  </svg>
+  <div class="hint" id="hint"></div>
+  <p class="small">Tap a room. Gold windows = floors you've cleared. Blue = your floor.</p>
+</section>
+
+<!-- ============ Quiz (placement + shifts) ============ -->
+<section id="quizScreen" hidden>
+  <div class="qtop"><b id="quizMode"></b><button class="linkBtn" id="quitBtn">Stop</button></div>
+  <div class="bar"><div id="quizBar"></div></div>
+  <div class="qtop"><small id="quizCount"></small><span class="chip" id="quizLv"></span></div>
+  <div id="quizQ"></div>
+  <div id="quizOpts"></div>
+  <div class="card" id="quizExplain" hidden><div id="explainHead"></div><div id="explainText"></div></div>
+  <button class="btn primary" id="nextBtn" hidden>Next</button>
+</section>
+
+<!-- ============ Placement results ============ -->
+<section id="placeResultScreen" hidden>
+  <h2>Placement results</h2>
+  <div class="card"><div id="placeJob"></div><small id="placeSummary"></small></div>
+  <div id="placeFloors"></div>
+  <p class="small">★★ = solid at the harder level · ★ = solid at the basic level. Stars grow as you work shifts.</p>
+  <button class="btn primary" id="placeDoneBtn">Back to the map</button>
+</section>
+
+<!-- ============ Desk: budget ============ -->
+<section id="deskScreen" hidden>
+  <div class="qtop"><h2 id="deskMonth"></h2><button class="linkBtn" id="deskBack">Map</button></div>
+  <div class="card" style="text-align:center"><small>Paycheck (after taxes)</small><div class="payBig" id="deskPay"></div></div>
+  <div class="card"><b>Bills (autopay)</b><div id="fixedList"></div></div>
+  <div class="card">
+    <b>You decide</b>
+    <div class="flexRow"><label for="groceriesVal">🛒 Groceries</label><div class="help">Food for the month. Under $250 gets tight.</div>
+      <div class="stepper"><button data-key="groceries" data-step="-50">−50</button><input id="groceriesVal" type="number" inputmode="numeric" min="0"><button data-key="groceries" data-step="50">+50</button></div></div>
+    <div class="flexRow"><label for="funVal">🎮 Fun</label><div class="help">Eating out, games, hanging out. $0 burns you out.</div>
+      <div class="stepper"><button data-key="fun" data-step="-25">−25</button><input id="funVal" type="number" inputmode="numeric" min="0"><button data-key="fun" data-step="25">+25</button></div></div>
+    <div class="flexRow"><label for="savingsVal">🏦 Savings</label><div class="help">Your cushion for surprises. Goal: 10% of pay.</div>
+      <div class="stepper"><button data-key="savings" data-step="-25">−25</button><input id="savingsVal" type="number" inputmode="numeric" min="0"><button data-key="savings" data-step="25">+25</button></div></div>
+  </div>
+  <div class="card"><small>Left over</small><div class="leftBox" id="leftBox"><span id="leftVal"></span></div><small id="leftNote"></small></div>
+  <button class="btn primary" id="finishMonthBtn">Finish the month</button>
+</section>
+
+<!-- ============ Month report ============ -->
+<section id="monthScreen" hidden>
+  <h2 id="monthTitle"></h2>
+  <div id="monthEvents"></div>
+  <div class="card" id="monthStress"></div>
+  <div class="card"><b>Where the paycheck went</b><div id="monthSplit"></div></div>
+  <button class="btn primary" id="monthDoneBtn">Back to the map</button>
+</section>
+
+<!-- ============ Pop-up ============ -->
+<div id="modal" hidden><div class="box"><h2 id="modalTitle"></h2><div id="modalBody"></div><div id="modalBtns"></div></div></div>
+
+</main>
+<script src="engine/mm-core.js?v=1"></script>
+<script src="js/mathgen.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
