@@ -1,9 +1,9 @@
 // Learning Game service worker: keeps the game working with no signal.
 // Pattern copied from Mad Minute's sw.js (commit 0c090ac).
 // RULE: bump VERSION and the ?v= numbers whenever a file changes, or phones keep the old copy.
-const VERSION = "lg-v1";
+const VERSION = "lg-v2";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
-  "engine/mm-core.js?v=1", "js/mathgen.js?v=1", "js/game.js?v=1"];
+  "engine/mm-core.js?v=1", "js/mathgen.js?v=1", "js/world-iso.js?v=1", "js/game.js?v=1"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

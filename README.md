@@ -28,7 +28,8 @@ This repo is its own build. Parts were **copied once** from `manafest01/MadMinut
 1. **`js/mathgen.js` — question generators.** Each skill is a function that picks random numbers, builds the question, works out the answer, and adds wrong answers based on real mistakes (flipped sign, forgot to square). The `opts()` helper throws an error if it can't find 3 different wrong answers, and the wrapper at the bottom just tries again with new numbers.
 2. **`engine/mm-core.js` — placement.** For each skill: ask Level 1; right → ask Level 2. After the 4 skills on a floor, if the floor scored under half, the test stops. That floor is where you work.
 3. **`js/game.js` — the game.** One save object in `localStorage` (key `lg_v1`). Screens are `<section>`s shown one at a time by `show()`. `endMonth()` holds the money and stress rules; all the numbers (jobs, bills, fees) are at the top of the file so they're easy to change.
-4. **`index.html` — the look.** The map is drawn in SVG: every room is a `<g>` group of rectangles you can tap.
+4. **`js/world-iso.js` — the isometric map.** `iso(x, y, z)` turns a 3D point into a screen point; `box()` draws a 3D block from three shaded faces. Everything is drawn back to front so near things cover far things.
+5. **`index.html` — the look.** Screens, colors and the empty `<svg id="world">` the map is drawn into.
 
 ## Run it locally
 ```bash

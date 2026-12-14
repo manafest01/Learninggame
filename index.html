@@ -41,14 +41,15 @@
   /* World map */
   #world { width:100%; height:auto; display:block; margin-top:10px; border-radius:14px; }
   #world .room, #world #towerGroup { cursor:pointer; }
-  #world .room:hover rect.bg, #world #towerGroup:hover .tbody { filter:brightness(1.25); }
-  #world .locked { opacity:.55; }
-  #world .glow rect.bg, #world #towerGroup.glow .tbody { animation:pulse 1.4s infinite; }
+  #world .room:hover .bg, #world #towerGroup:hover .tbody { filter:brightness(1.25); }
+  #world .locked { filter:saturate(.35) brightness(.75); }
+  #world .glow .bg, #world #towerGroup.glow .tbody { animation:pulse 1.4s infinite; }
   @keyframes pulse { 50% { filter:brightness(1.5); } }
-  #world .tfloor rect.win { fill:#2a3366; }
-  #world .tfloor.cleared rect.win { fill:var(--gold); }
-  #world .tfloor.current rect.win { fill:var(--blue); animation:pulse 1.2s infinite; }
-  #world text { font-family:ui-monospace, Menlo, Consolas, monospace; fill:#fff; font-size:10px; font-weight:700; pointer-events:none; }
+  #world .tfloor .win { fill:#2a3366; }
+  #world .tfloor.cleared .win { fill:var(--gold); }
+  #world .tfloor.current .win { fill:var(--blue); animation:pulse 1.2s infinite; }
+  #world text { font-family:ui-monospace, Menlo, Consolas, monospace; fill:#fff; font-size:11px; font-weight:700; pointer-events:none; paint-order:stroke; stroke:#141a33; stroke-width:3px; }
+  #world text.sm { font-size:8.5px; }
   .hint { background:var(--panel); border-left:4px solid var(--gold); border-radius:10px; padding:12px; margin-top:12px; }
 
   /* Quiz */
@@ -111,68 +112,7 @@
   </div>
   <div class="meterBox" style="margin-top:8px"><div class="lbl">Stress <span id="stressNum"></span>/100</div><div class="meter"><div class="fill ok" id="stressFill"></div></div></div>
 
-  <svg id="world" viewBox="0 0 400 320" role="img" aria-label="Map: apartment building and The Tower">
-    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20285a"/><stop offset="1" stop-color="#3b4a8c"/></linearGradient></defs>
-    <rect width="400" height="320" fill="url(#sky)"/>
-    <circle cx="200" cy="38" r="14" fill="#f4f1d0"/><circle cx="206" cy="34" r="12" fill="#2a3470"/>
-    <g fill="#fff" opacity=".7"><rect x="30" y="20" width="2" height="2"/><rect x="120" y="45" width="2" height="2"/><rect x="240" y="18" width="2" height="2"/><rect x="380" y="60" width="2" height="2"/><rect x="80" y="60" width="2" height="2"/></g>
-    <rect y="290" width="400" height="30" fill="#2d5a3a"/><rect y="290" width="400" height="4" fill="#3f7a4f"/>
-
-    <!-- Apartment building (cutaway: you can see inside each room) -->
-    <rect x="18" y="82" width="214" height="208" fill="#5b3f36"/>
-    <polygon points="12,84 125,58 238,84" fill="#7a4b3a"/>
-    <text x="125" y="78" text-anchor="middle">FIRST APARTMENT</text>
-    <rect x="18" y="186" width="214" height="6" fill="#4a322b"/>
-
-    <!-- Kitchen (upper left) -->
-    <g class="room locked" id="kitchenRoom">
-      <rect class="bg" x="26" y="92" width="98" height="90" fill="#3d6b73"/>
-      <rect x="34" y="128" width="26" height="46" fill="#cfd8dc"/><rect x="36" y="131" width="22" height="20" fill="#b0bec5"/>
-      <rect x="66" y="146" width="30" height="28" fill="#455a64"/><circle cx="74" cy="150" r="3" fill="#ff7043"/><circle cx="88" cy="150" r="3" fill="#ff7043"/>
-      <rect x="100" y="146" width="18" height="28" fill="#8d6e63"/>
-      <rect x="70" y="100" width="8" height="10" fill="#ffd166"/><rect x="73" y="94" width="2" height="6" fill="#999"/>
-      <text x="75" y="122" text-anchor="middle">KITCHEN 🔒</text>
-    </g>
-    <!-- Desk (upper right) -->
-    <g class="room" id="deskRoom">
-      <rect class="bg" x="128" y="92" width="96" height="90" fill="#4c5ba8"/>
-      <rect x="140" y="150" width="70" height="6" fill="#a1887f"/><rect x="144" y="156" width="5" height="18" fill="#8d6e63"/><rect x="201" y="156" width="5" height="18" fill="#8d6e63"/>
-      <rect x="156" y="128" width="30" height="20" fill="#222"/><rect x="158" y="130" width="26" height="15" fill="#4fd18b"/><rect x="169" y="148" width="4" height="3" fill="#222"/>
-      <rect x="194" y="138" width="3" height="12" fill="#ccc"/><polygon points="188,138 203,138 198,130 193,130" fill="#ffd166"/>
-      <text x="176" y="112" text-anchor="middle">DESK</text><text x="176" y="122" text-anchor="middle" style="font-size:8px;fill:#cfd8ff">budget</text>
-    </g>
-    <!-- Mailbox (ground left) -->
-    <g class="room locked" id="mailboxRoom">
-      <rect class="bg" x="26" y="196" width="66" height="90" fill="#6d5c8f"/>
-      <rect x="46" y="240" width="26" height="18" rx="9" fill="#2e7d32"/><rect x="57" y="258" width="4" height="26" fill="#555"/><rect x="70" y="236" width="2" height="10" fill="#d32f2f"/>
-      <text x="59" y="220" text-anchor="middle">MAIL 🔒</text>
-    </g>
-    <!-- Front door (ground middle) -->
-    <g class="room locked" id="doorRoom">
-      <rect class="bg" x="96" y="196" width="46" height="90" fill="#6b4c3b"/>
-      <rect x="104" y="226" width="30" height="60" fill="#3e2723"/><circle cx="128" cy="258" r="2.5" fill="#ffd166"/>
-      <text x="119" y="216" text-anchor="middle" style="font-size:9px">DOOR🔒</text>
-    </g>
-    <!-- Garage (ground right) -->
-    <g class="room locked" id="garageRoom">
-      <rect class="bg" x="146" y="196" width="78" height="90" fill="#546e7a"/>
-      <g fill="#78909c"><rect x="152" y="226" width="66" height="8"/><rect x="152" y="238" width="66" height="8"/><rect x="152" y="250" width="66" height="8"/><rect x="152" y="262" width="66" height="8"/><rect x="152" y="274" width="66" height="8"/></g>
-      <text x="185" y="216" text-anchor="middle">GARAGE 🔒</text>
-    </g>
-
-    <!-- The Tower -->
-    <g id="towerGroup">
-      <rect x="318" y="14" width="3" height="26" fill="#bbb"/><polygon points="321,14 340,20 321,26" fill="#ff6b6b"/>
-      <rect class="tbody" x="268" y="40" width="104" height="250" fill="#3a3f6b"/>
-      <text x="320" y="56" text-anchor="middle">THE TOWER</text>
-      <g class="tfloor" id="tf4"><rect x="276" y="64" width="88" height="50" fill="#2f3459"/><rect class="win" x="284" y="76" width="16" height="26"/><rect class="win" x="312" y="76" width="16" height="26"/><rect class="win" x="340" y="76" width="16" height="26"/><text x="320" y="72" text-anchor="middle" style="font-size:8px">4 · PRE-CALC</text></g>
-      <g class="tfloor" id="tf3"><rect x="276" y="120" width="88" height="50" fill="#2f3459"/><rect class="win" x="284" y="132" width="16" height="26"/><rect class="win" x="312" y="132" width="16" height="26"/><rect class="win" x="340" y="132" width="16" height="26"/><text x="320" y="128" text-anchor="middle" style="font-size:8px">3 · ALGEBRA 2</text></g>
-      <g class="tfloor" id="tf2"><rect x="276" y="176" width="88" height="50" fill="#2f3459"/><rect class="win" x="284" y="188" width="16" height="26"/><rect class="win" x="312" y="188" width="16" height="26"/><rect class="win" x="340" y="188" width="16" height="26"/><text x="320" y="184" text-anchor="middle" style="font-size:8px">2 · GEOMETRY</text></g>
-      <g class="tfloor" id="tf1"><rect x="276" y="232" width="88" height="54" fill="#2f3459"/><rect class="win" x="284" y="244" width="16" height="26"/><rect class="win" x="340" y="244" width="16" height="26"/><rect x="310" y="252" width="20" height="34" fill="#1b1f3b"/><text x="320" y="240" text-anchor="middle" style="font-size:8px">1 · ALGEBRA 1</text></g>
-    </g>
-    <!-- path between them -->
-    <rect x="232" y="286" width="36" height="4" fill="#9e9e9e"/>
-  </svg>
+  <svg id="world" role="img" aria-label="Map: apartment building and The Tower"></svg>
   <div class="hint" id="hint"></div>
   <p class="small">Tap a room. Gold windows = floors you've cleared. Blue = your floor.</p>
 </section>
@@ -230,6 +170,7 @@
 </main>
 <script src="engine/mm-core.js?v=1"></script>
 <script src="js/mathgen.js?v=1"></script>
+<script src="js/world-iso.js?v=1"></script>
 <script src="js/game.js?v=1"></script>
 </body>
 </html>
